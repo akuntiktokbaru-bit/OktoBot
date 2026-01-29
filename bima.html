@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>OktoBOT</title>
 
   <style>
@@ -17,25 +17,33 @@
 
     body{
       margin: 0;
-      font-family: system-ui, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: #fff;
       overflow: hidden;
+      padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
     }
 
-    /* ===============================1. WELCOME SCREEN=============================== */
+    /* ================= WELCOME SCREEN ================= */
     .splash{
       position: fixed;
       inset: 0;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       z-index: 9999;
 
       background:
-        radial-gradient(800px 400px at 50% 45%, rgba(214,255,0,.12), transparent 60%),
+        radial-gradient(600px 300px at 50% 45%, rgba(214,255,0,.12), transparent 60%),
         linear-gradient(180deg, #050505, #0a0a0a);
 
-      transition: opacity .7s ease;
+      transition: opacity .6s ease;
+      padding: 20px;
     }
 
     .splash.hide{
@@ -44,18 +52,21 @@
     }
 
     .logo{
-      width: min(600px, 90vw);
-      animation: zoomIn 1s ease forwards;
+      width: min(320px, 80vw);
+      max-height: 180px;
+      object-fit: contain;
+      animation: zoomIn .9s ease forwards;
     }
 
     @keyframes zoomIn{
-      from{ opacity: 0; transform: scale(.85); }
+      from{ opacity: 0; transform: scale(.9); }
       to  { opacity: 1; transform: scale(1); }
     }
 
     .progress{
-      margin: 25px auto;
-      width: 300px;
+      margin: 24px auto 10px;
+      width: 100%;
+      max-width: 320px;
       height: 10px;
       border-radius: 999px;
       background: rgba(255,255,255,.15);
@@ -69,20 +80,20 @@
       transition: width .2s linear;
     }
 
-    /* ===============================
-       2. BOOTCHAT PAGE BUTTON
-    =============================== */
+    /* ================= BOOTCHAT PAGE ================= */
     .bootchat-page{
       position: fixed;
       inset: 0;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
 
       background: radial-gradient(circle, rgba(214,255,0,.10), transparent 65%);
       opacity: 0;
       pointer-events: none;
-      transition: opacity .7s ease;
+      transition: opacity .6s ease;
+      padding: 24px;
     }
 
     .bootchat-page.show{
@@ -91,48 +102,58 @@
     }
 
     .bootchat-page h1{
-      font-size: 28px;
-      margin-bottom: 20px;
+      font-size: 22px;
+      line-height: 1.4;
+      margin-bottom: 24px;
     }
 
     .btn-bootchat{
-      padding: 16px 40px;
+      width: 100%;
+      max-width: 320px;
+      padding: 18px;
       border: none;
-      border-radius: 16px;
+      border-radius: 18px;
       font-size: 18px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
 
       background: linear-gradient(90deg, var(--accent), var(--accent2));
-      color: black;
+      color: #000;
 
-      box-shadow: 0 0 25px rgba(214,255,0,.45);
-      transition: transform .2s ease;
+      box-shadow: 0 0 22px rgba(214,255,0,.45);
+      transition: transform .15s ease, box-shadow .15s ease;
     }
 
-    .btn-bootchat:hover{
-      transform: scale(1.08);
+    .btn-bootchat:active{
+      transform: scale(.97);
+      box-shadow: 0 0 14px rgba(214,255,0,.35);
+    }
+
+    /* ================= TABLET / DESKTOP ================= */
+    @media (min-width: 768px){
+      .bootchat-page h1{
+        font-size: 28px;
+      }
     }
   </style>
 </head>
 
 <body>
 
-  <!-- ===============================WELCOME SCREEN=============================== -->
+  <!-- WELCOME SCREEN -->
   <div class="splash" id="splash">
     <div>
-      <img src="yudhis.png" class="logo" alt="Logo BIM Project">
+      <img src="yudhis.png" class="logo" alt="Logo OktoBOT">
 
       <div class="progress">
         <div class="bar" id="bar"></div>
       </div>
 
-      <p style="opacity:.7;">Loading...</p>
+      <p style="opacity:.7;font-size:14px;">Loading...</p>
     </div>
   </div>
 
-
-  <!-- ===============================PAGE BUTTON BOOTCHAT=============================== -->
+  <!-- BOOTCHAT BUTTON PAGE -->
   <div class="bootchat-page" id="bootchatPage">
     <div>
       <h1>Welcome to OktoBoot 🚀</h1>
@@ -143,40 +164,33 @@
     </div>
   </div>
 
-
-  <!-- ===============================JAVASCRIPT=============================== -->
   <script>
     const splash = document.getElementById("splash");
     const bar = document.getElementById("bar");
-
     const bootchatPage = document.getElementById("bootchatPage");
     const openBootChat = document.getElementById("openBootChat");
 
     let progress = 0;
 
-    // Fake Loading Animation
     function startLoading(){
       const interval = setInterval(() => {
-        progress += Math.random() * 15;
+        progress += Math.random() * 18;
 
         if(progress >= 100){
           progress = 100;
           clearInterval(interval);
 
-          // Hide welcome screen
           splash.classList.add("hide");
 
-          // Show BootChat button page
           setTimeout(() => {
             bootchatPage.classList.add("show");
-          }, 700);
+          }, 600);
         }
 
         bar.style.width = progress + "%";
-      }, 200);
+      }, 180);
     }
 
-    // Button click → open bootchat.html
     openBootChat.addEventListener("click", () => {
       window.location.href = "https://oktobot-2bd357.zapier.app";
     });
